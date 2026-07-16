@@ -1,0 +1,63 @@
+import json
+import os
+
+def load_products(filename="products.json"):
+    """Loads and returns the product data from a JSON file."""
+    if not os.path.exists(filename):
+        print(f"Error: The file '{filename}' was not found.")
+        return []
+    
+    with open(filename, 'r') as file:
+        try:
+            data = json.load(file)
+            return data
+        except json.JSONDecodeError:
+            print("Error: Failed to parse JSON. Check the file format.")
+            return []
+
+def display_products(products):
+    """Prints all products in a clean, readable format."""
+    print("\n--- Product List ---")
+    print(f"{'ID':<6}{'Product Name':<15}{'Price (INR)':<10}")
+    print("-" * 32)
+    for product in products:
+        print(f"{product['id']:<6}{product['name']:<15}{product['price']:<10}")
+
+def calculate_analytics(products):
+    """Calculates and displays total stock value and average price."""
+    if not products:
+        return
+    
+    total_value = sum(product['price'] for product in products)
+    average_price = total_value / len(products)
+    
+    print("\n--- Financial Analytics ---")
+    print(f"Total Products count: {len(products)}")
+    print(f"Total Value of Stock : {total_value}")
+    print(f"Average Product Price: {average_price:.2f}")
+
+def filter_products_by_price(products, max_price):
+    """Filters and displays products cheaper than or equal to max_price."""
+    print(f"\n--- Products Under {max_price} ---")
+    filtered = [p for p in products if p['price'] <= max_price]
+    
+    if not filtered:
+        print("No products found in this price range.")
+    else:
+        for product in filtered:
+            print(f"- {product['name']}: {product['price']}")
+
+# Main Execution Flow
+if __name__ == "__main__":
+    # 1. Load the data
+    product_list = load_products("products.json")
+    
+    if product_list:
+        # 2. Display the data
+        display_products(product_list)
+        
+        # 3. Calculate metrics
+        calculate_analytics(product_list)
+        
+        # 4. Filter products (Example: Find products costing 20,000 or less)
+        filter_products_by_price(product_list, max_price=20000)
